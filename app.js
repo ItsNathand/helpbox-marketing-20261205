@@ -44,7 +44,7 @@ function drawHome(seconds) {
   ctx.setTransform(homeCanvas.width / 1512, 0, 0, homeCanvas.height / 982, 0, 0);
   ctx.fillStyle = '#fbfcfe';
   ctx.fillRect(0, 0, 1512, 982);
-  const phase = seconds * Math.PI / 10;
+  const phase = seconds * Math.PI / 4;
   function light(x, y, radius, rgb, opacity) {
     const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
     gradient.addColorStop(0, `rgba(${rgb},${opacity})`);
@@ -53,13 +53,13 @@ function drawHome(seconds) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1512, 982);
   }
-  light(-90 + Math.sin(phase) * 90, 630 + Math.cos(phase) * 120, 830, '47,87,151', .24);
-  light(1580 + Math.cos(phase) * 80, 320 + Math.sin(phase) * 140, 790, '181,66,85', .19);
+  light(-90 + Math.sin(phase) * 90, 630 + Math.cos(phase) * 120, 950, '27,91,197', .62);
+  light(1580 + Math.cos(phase) * 80, 320 + Math.sin(phase) * 140, 910, '207,39,70', .50);
   // A soft travelling light sweep draws attention without flashing.
-  const sweepPhase = (seconds % 8) / 2.8;
+  const sweepPhase = (seconds % 4.5) / 3.2;
   if (sweepPhase < 1) {
     const x = -650 + sweepPhase * 2812;
-    const strength = Math.sin(sweepPhase * Math.PI) * .34;
+    const strength = Math.sin(sweepPhase * Math.PI) * .65;
     const sweep = ctx.createLinearGradient(x - 480, 0, x + 480, 982);
     sweep.addColorStop(0, 'rgba(63,112,192,0)');
     sweep.addColorStop(.35, `rgba(63,112,192,${strength * .45})`);
@@ -70,7 +70,7 @@ function drawHome(seconds) {
     ctx.fillRect(0, 0, 1512, 982);
   }
   const center = ctx.createLinearGradient(0, 0, 1512, 0);
-  [[0,0],[.18,.08],[.34,.66],[.44,.95],[.56,.95],[.66,.66],[.82,.08],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
+  [[0,0],[.16,0],[.31,.45],[.43,.93],[.57,.93],[.69,.45],[.84,0],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
   ctx.fillStyle = center;
   ctx.fillRect(0, 0, 1512, 982);
 }

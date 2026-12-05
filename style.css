@@ -41,3 +41,11 @@ footer>span{width:auto;text-align:center}
 .demo-panel.motion-running #demo-next{animation:helpbox-invite 8s ease-in-out infinite}
 .demo-panel.motion-running #demo-next:hover,.demo-panel.motion-running #demo-next:focus-visible{animation:none}
 @media(prefers-reduced-motion:reduce){.hero-copy,.product-scene,.demo-panel.motion-running #demo-next{animation:none}}
+
+/* Stronger, clearly visible cues within the corporate palette. */
+@keyframes helpbox-invite{0%,100%{box-shadow:0 0 0 0 rgba(35,91,176,0);background:#253b54;transform:scale(1)}35%{box-shadow:0 0 0 9px rgba(35,91,176,.17);background:#1b58a5;transform:scale(1.045)}65%{box-shadow:0 0 0 18px rgba(191,48,77,0);background:#253b54;transform:scale(1)}}
+.demo-panel.motion-running #demo-next{animation:helpbox-invite 4.5s ease-in-out infinite}
+.demo-wrap:has(.motion-running){border-color:#9bb2d0;box-shadow:0 8px 26px #284d7a12}
+@media(prefers-reduced-motion:reduce){.demo-panel.motion-running #demo-next{animation:none}}
+.demo-panel.home-active #demo-text{color:#334155}
+.demo-panel.home-active .demo-kicker{color:#526075}
