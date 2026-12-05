@@ -20,3 +20,10 @@
 @media(max-width:760px){.waiting-ads{gap:30px}}
 @media(max-width:560px){.waiting-ads{grid-template-columns:1fr;gap:24px}.waiting-copy p{font-size:15px;margin-top:16px}.ad-controls button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.ad-slide{transition:none}}
+
+.demo-panel{position:relative;isolation:isolate;overflow:hidden}
+#home-motion{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
+.demo-panel.home-active{background:#fff}
+.demo-panel.home-active #home-motion{display:block}
+.demo-motion-toggle{border:0;background:transparent;padding:0;color:#526070;font-size:12px;line-height:1.6;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.demo-motion-toggle:hover{color:#202b39}
