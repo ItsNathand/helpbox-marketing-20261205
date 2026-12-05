@@ -32,3 +32,12 @@
 footer{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding-top:32px;padding-bottom:32px}
 footer p{flex:initial;text-align:center}
 footer>span{width:auto;text-align:center}
+
+/* A short entrance, then a quiet cue toward the interactive preview. */
+@keyframes helpbox-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes helpbox-invite{0%,55%,100%{box-shadow:0 0 0 0 rgba(47,87,151,0);background:#253b54}65%{box-shadow:0 0 0 7px rgba(47,87,151,.1);background:#34557c}77%{box-shadow:0 0 0 12px rgba(181,66,85,0);background:#253b54}}
+.hero-copy{animation:helpbox-enter .8s cubic-bezier(.2,.7,.25,1) both}
+.product-scene{animation:helpbox-enter 1s .12s cubic-bezier(.2,.7,.25,1) both}
+.demo-panel.motion-running #demo-next{animation:helpbox-invite 8s ease-in-out infinite}
+.demo-panel.motion-running #demo-next:hover,.demo-panel.motion-running #demo-next:focus-visible{animation:none}
+@media(prefers-reduced-motion:reduce){.hero-copy,.product-scene,.demo-panel.motion-running #demo-next{animation:none}}

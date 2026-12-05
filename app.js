@@ -55,6 +55,20 @@ function drawHome(seconds) {
   }
   light(-90 + Math.sin(phase) * 90, 630 + Math.cos(phase) * 120, 830, '47,87,151', .24);
   light(1580 + Math.cos(phase) * 80, 320 + Math.sin(phase) * 140, 790, '181,66,85', .19);
+  // A soft travelling light sweep draws attention without flashing.
+  const sweepPhase = (seconds % 8) / 2.8;
+  if (sweepPhase < 1) {
+    const x = -650 + sweepPhase * 2812;
+    const strength = Math.sin(sweepPhase * Math.PI) * .34;
+    const sweep = ctx.createLinearGradient(x - 480, 0, x + 480, 982);
+    sweep.addColorStop(0, 'rgba(63,112,192,0)');
+    sweep.addColorStop(.35, `rgba(63,112,192,${strength * .45})`);
+    sweep.addColorStop(.5, `rgba(63,112,192,${strength})`);
+    sweep.addColorStop(.68, `rgba(180,57,79,${strength * .6})`);
+    sweep.addColorStop(1, 'rgba(180,57,79,0)');
+    ctx.fillStyle = sweep;
+    ctx.fillRect(0, 0, 1512, 982);
+  }
   const center = ctx.createLinearGradient(0, 0, 1512, 0);
   [[0,0],[.18,.08],[.34,.66],[.44,.95],[.56,.95],[.66,.66],[.82,.08],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
   ctx.fillStyle = center;
@@ -71,6 +85,7 @@ function syncHomeMotion() {
   homeFrame = undefined;
   homeLastFrame = undefined;
   homePanel.classList.toggle('home-active', current === 0);
+  homePanel.classList.toggle('motion-running', current === 0 && !homePaused && !document.hidden && homeInView);
   homeToggle.hidden = current !== 0;
   homeToggle.textContent = homePaused ? 'Play motion' : 'Pause motion';
   homeToggle.setAttribute('aria-label', `${homePaused ? 'Play' : 'Pause'} home screen animation`);
