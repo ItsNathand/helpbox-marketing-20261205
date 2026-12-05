@@ -28,9 +28,6 @@
 .demo-motion-toggle{border:0;background:transparent;padding:0;color:#526070;font-size:12px;line-height:1.6;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .demo-motion-toggle:hover{color:#202b39}
 
-.demo-panel.home-active .button{border-radius:8px;box-shadow:0 3px 8px #253b5410;transition:background .2s,transform .2s}
-.demo-panel.home-active .button:hover{transform:translateY(-1px)}
-@media(prefers-reduced-motion:reduce){.demo-panel.home-active .button{transition:none}.demo-panel.home-active .button:hover{transform:none}}
 
 footer{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding-top:32px;padding-bottom:32px}
 footer p{flex:initial;text-align:center}

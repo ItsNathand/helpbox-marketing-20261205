@@ -29,7 +29,7 @@ document.addEventListener('visibilitychange', scheduleAds);
 reducedMotion.addEventListener('change', event => { adRunning = !event.matches; scheduleAds(); });
 scheduleAds();
 
-// Soft red/blue light and two gently floating square companions.
+// Restrained red and blue light with slow, continuous movement.
 const homeCanvas = document.querySelector('#home-motion');
 const homeContext = homeCanvas.getContext('2d');
 const homePanel = document.querySelector('#demo-panel');
@@ -42,59 +42,21 @@ let homeInView = true;
 function drawHome(seconds) {
   const ctx = homeContext;
   ctx.setTransform(homeCanvas.width / 1512, 0, 0, homeCanvas.height / 982, 0, 0);
-  ctx.fillStyle = '#fbfcff';
+  ctx.fillStyle = '#fbfcfe';
   ctx.fillRect(0, 0, 1512, 982);
-  const phase = seconds * Math.PI / 6;
-  function glow(x, y, radius, color) {
-    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    light.addColorStop(0, color);
-    light.addColorStop(.55, color.replace(/[^,]+\)$/, '.12)'));
-    light.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = light;
+  const phase = seconds * Math.PI / 10;
+  function light(x, y, radius, rgb, opacity) {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, `rgba(${rgb},${opacity})`);
+    gradient.addColorStop(.55, `rgba(${rgb},${opacity * .38})`);
+    gradient.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1512, 982);
   }
-  glow(30 + Math.sin(phase) * 90, 620 + Math.cos(phase) * 100, 670, 'rgba(90,145,240,.29)');
-  glow(1480 + Math.cos(phase) * 70, 260 + Math.sin(phase) * 120, 650, 'rgba(240,118,140,.27)');
-  function companion(x, y, size, offset, blue) {
-    const bob = Math.sin(phase + offset);
-    ctx.save();
-    ctx.translate(x + Math.sin(phase * .7 + offset) * 14, y + bob * 24);
-    ctx.rotate(Math.sin(phase + offset) * .075);
-    const body = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
-    body.addColorStop(0, blue ? '#d7e8ff' : '#ffe4e8');
-    body.addColorStop(1, blue ? '#9ebff5' : '#f3a9b7');
-    ctx.shadowColor = blue ? 'rgba(74,114,183,.13)' : 'rgba(190,93,115,.12)';
-    ctx.shadowBlur = 28;
-    ctx.shadowOffsetY = 13;
-    ctx.beginPath();
-    ctx.roundRect(-size / 2, -size / 2, size, size, size * .29);
-    ctx.fillStyle = body;
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = 'rgba(255,255,255,.7)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    const blink = (seconds + offset) % 6.4 > 6.23;
-    ctx.fillStyle = '#344762';
-    for (const eye of [-1, 1]) {
-      ctx.beginPath();
-      ctx.ellipse(eye * size * .16, -size * .035, size * .027, blink ? size * .009 : size * .04, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.beginPath();
-    ctx.moveTo(-size * .075, size * .12);
-    ctx.quadraticCurveTo(0, size * .2, size * .075, size * .12);
-    ctx.strokeStyle = '#344762';
-    ctx.lineWidth = size * .022;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.restore();
-  }
-  companion(135, 695, 132, 0, true);
-  companion(1375, 245, 120, 2.1, false);
-  // Keep the content area quiet and readable throughout the loop.
+  light(-90 + Math.sin(phase) * 90, 630 + Math.cos(phase) * 120, 830, '47,87,151', .24);
+  light(1580 + Math.cos(phase) * 80, 320 + Math.sin(phase) * 140, 790, '181,66,85', .19);
   const center = ctx.createLinearGradient(0, 0, 1512, 0);
-  [[0,0],[.18,0],[.34,.72],[.43,.97],[.57,.97],[.66,.72],[.82,0],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
+  [[0,0],[.18,.08],[.34,.66],[.44,.95],[.56,.95],[.66,.66],[.82,.08],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
   ctx.fillStyle = center;
   ctx.fillRect(0, 0, 1512, 982);
 }
