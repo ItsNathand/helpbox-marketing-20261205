@@ -29,7 +29,7 @@ document.addEventListener('visibilitychange', scheduleAds);
 reducedMotion.addEventListener('change', event => { adRunning = !event.matches; scheduleAds(); });
 scheduleAds();
 
-// Restrained red and blue light with slow, continuous movement.
+// Restrained red and blue light with a centered breathing glow.
 const homeCanvas = document.querySelector('#home-motion');
 const homeContext = homeCanvas.getContext('2d');
 const homePanel = document.querySelector('#demo-panel');
@@ -39,38 +39,27 @@ let homeElapsed = 0;
 let homeLastFrame;
 let homeFrame;
 let homeInView = true;
-function drawHome(seconds) {
-  const ctx = homeContext;
-  ctx.setTransform(homeCanvas.width / 1512, 0, 0, homeCanvas.height / 982, 0, 0);
+function drawHome(seconds, canvas = homeCanvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(canvas.width / 1512, 0, 0, canvas.height / 982, 0, 0);
   ctx.fillStyle = '#fbfcfe';
   ctx.fillRect(0, 0, 1512, 982);
-  const phase = seconds * Math.PI / 4;
-  function light(x, y, radius, rgb, opacity) {
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    gradient.addColorStop(0, `rgba(${rgb},${opacity})`);
-    gradient.addColorStop(.55, `rgba(${rgb},${opacity * .38})`);
-    gradient.addColorStop(1, `rgba(${rgb},0)`);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 1512, 982);
-  }
-  light(-90 + Math.sin(phase) * 90, 630 + Math.cos(phase) * 120, 950, '27,91,197', .62);
-  light(1580 + Math.cos(phase) * 80, 320 + Math.sin(phase) * 140, 910, '207,39,70', .50);
-  // A soft travelling light sweep draws attention without flashing.
-  const sweepPhase = (seconds % 4.5) / 3.2;
-  if (sweepPhase < 1) {
-    const x = -650 + sweepPhase * 2812;
-    const strength = Math.sin(sweepPhase * Math.PI) * .65;
-    const sweep = ctx.createLinearGradient(x - 480, 0, x + 480, 982);
-    sweep.addColorStop(0, 'rgba(63,112,192,0)');
-    sweep.addColorStop(.35, `rgba(63,112,192,${strength * .45})`);
-    sweep.addColorStop(.5, `rgba(63,112,192,${strength})`);
-    sweep.addColorStop(.68, `rgba(180,57,79,${strength * .6})`);
-    sweep.addColorStop(1, 'rgba(180,57,79,0)');
-    ctx.fillStyle = sweep;
-    ctx.fillRect(0, 0, 1512, 982);
-  }
-  const center = ctx.createLinearGradient(0, 0, 1512, 0);
-  [[0,0],[.16,0],[.31,.45],[.43,.93],[.57,.93],[.69,.45],[.84,0],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
+  const phase = seconds * Math.PI / 3;
+  const breath = (Math.sin(phase) + 1) / 2;
+  const radius = 420 + breath * 250;
+  // One centered halo breathes outward; the centre stays clear for the text.
+  const halo = ctx.createRadialGradient(756, 491, 0, 756, 491, radius);
+  halo.addColorStop(0, 'rgba(255,255,255,.92)');
+  halo.addColorStop(.24, `rgba(185,210,249,${.35 + breath * .2})`);
+  halo.addColorStop(.48, `rgba(53,110,201,${.28 + breath * .24})`);
+  halo.addColorStop(.7, `rgba(204,57,88,${.14 + breath * .20})`);
+  halo.addColorStop(1, 'rgba(204,57,88,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, 1512, 982);
+  const center = ctx.createRadialGradient(756, 491, 0, 756, 491, 270);
+  center.addColorStop(0, 'rgba(255,255,255,.82)');
+  center.addColorStop(.6, 'rgba(255,255,255,.38)');
+  center.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = center;
   ctx.fillRect(0, 0, 1512, 982);
 }
@@ -108,3 +97,41 @@ document.addEventListener('visibilitychange', syncHomeMotion);
 reducedMotion.addEventListener('change', event => { homePaused = event.matches; syncHomeMotion(); });
 resizeHome();
 syncHomeMotion();
+
+// Animate the illustration with the same renderer as the interactive preview.
+const illustrationCanvas = document.querySelector('#illustration-motion');
+const illustrationToggle = document.querySelector('#illustration-motion-toggle');
+let illustrationPaused = reducedMotion.matches;
+let illustrationElapsed = 0;
+let illustrationLastFrame;
+let illustrationFrame;
+let illustrationInView = true;
+function illustrationTick(timestamp) {
+  if (illustrationLastFrame !== undefined) illustrationElapsed += Math.min((timestamp - illustrationLastFrame) / 1000, .1);
+  illustrationLastFrame = timestamp;
+  drawHome(illustrationElapsed, illustrationCanvas);
+  illustrationFrame = requestAnimationFrame(illustrationTick);
+}
+function syncIllustrationMotion() {
+  cancelAnimationFrame(illustrationFrame);
+  illustrationFrame = undefined;
+  illustrationLastFrame = undefined;
+  illustrationToggle.textContent = illustrationPaused ? 'Play motion' : 'Pause motion';
+  illustrationToggle.setAttribute('aria-label', `${illustrationPaused ? 'Play' : 'Pause'} illustration animation`);
+  drawHome(illustrationElapsed, illustrationCanvas);
+  if (!illustrationPaused && !document.hidden && illustrationInView) illustrationFrame = requestAnimationFrame(illustrationTick);
+}
+function resizeIllustration() {
+  const rect = illustrationCanvas.getBoundingClientRect();
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  illustrationCanvas.width = Math.round(rect.width * ratio);
+  illustrationCanvas.height = Math.round(rect.height * ratio);
+  drawHome(illustrationElapsed, illustrationCanvas);
+}
+new ResizeObserver(resizeIllustration).observe(illustrationCanvas);
+new IntersectionObserver(entries => { illustrationInView = entries[0].isIntersecting; syncIllustrationMotion(); }).observe(illustrationCanvas);
+illustrationToggle.addEventListener('click', () => { illustrationPaused = !illustrationPaused; syncIllustrationMotion(); });
+document.addEventListener('visibilitychange', syncIllustrationMotion);
+reducedMotion.addEventListener('change', event => { illustrationPaused = event.matches; syncIllustrationMotion(); });
+resizeIllustration();
+syncIllustrationMotion();
