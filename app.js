@@ -29,66 +29,74 @@ document.addEventListener('visibilitychange', scheduleAds);
 reducedMotion.addEventListener('change', event => { adRunning = !event.matches; scheduleAds(); });
 scheduleAds();
 
-// Port the kiosk home screen's blue-white panels and red/blue edge washes.
+// Soft red/blue light and two gently floating square companions.
 const homeCanvas = document.querySelector('#home-motion');
 const homeContext = homeCanvas.getContext('2d');
 const homePanel = document.querySelector('#demo-panel');
 const homeToggle = document.querySelector('#home-motion-toggle');
-const homeArtwork = ['assets/home-left.svg', 'assets/home-right.svg'].map(src => {
-  const image = new Image();
-  image.src = src;
-  image.addEventListener('load', () => drawHome(homeElapsed));
-  return image;
-});
-const homeTint = document.createElement('canvas');
-homeTint.width = 1512;
-homeTint.height = 982;
-const tintContext = homeTint.getContext('2d');
 let homePaused = reducedMotion.matches;
 let homeElapsed = 0;
 let homeLastFrame;
 let homeFrame;
 let homeInView = true;
 function drawHome(seconds) {
-  const width = homeCanvas.width;
-  const height = homeCanvas.height;
-  homeContext.setTransform(width / 1512, 0, 0, height / 982, 0, 0);
-  homeContext.fillStyle = '#fff';
-  homeContext.fillRect(0, 0, 1512, 982);
-  const drift = 22 * Math.sin(seconds * .60);
-  if (homeArtwork[0].complete && homeArtwork[0].naturalWidth) homeContext.drawImage(homeArtwork[0], -24 + drift, -240, 810, 1460);
-  if (homeArtwork[1].complete && homeArtwork[1].naturalWidth) {
-    homeContext.save();
-    homeContext.translate(1536 + drift, 1220);
-    homeContext.rotate(Math.PI);
-    homeContext.drawImage(homeArtwork[1], 0, 0, 810, 1460);
-    homeContext.restore();
+  const ctx = homeContext;
+  ctx.setTransform(homeCanvas.width / 1512, 0, 0, homeCanvas.height / 982, 0, 0);
+  ctx.fillStyle = '#fbfcff';
+  ctx.fillRect(0, 0, 1512, 982);
+  const phase = seconds * Math.PI / 6;
+  function glow(x, y, radius, color) {
+    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, color);
+    light.addColorStop(.55, color.replace(/[^,]+\)$/, '.12)'));
+    light.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, 1512, 982);
   }
-  const swap = (1 - Math.cos(seconds * Math.PI / 3)) / 2;
-  const red = [237, 28, 36], blue = [0, 48, 117];
-  const color = mix => `rgb(${red.map((value, i) => Math.round(value * (1 - mix) + blue[i] * mix)).join(',')})`;
-  for (let side = 0; side < 2; side++) {
-    const mix = side ? 1 - swap : swap;
-    tintContext.clearRect(0, 0, 1512, 982);
-    tintContext.globalCompositeOperation = 'source-over';
-    const tint = tintContext.createLinearGradient(0, 0, 0, 982);
-    tint.addColorStop(0, color(mix));
-    tint.addColorStop(1, color(1 - mix));
-    tintContext.fillStyle = tint;
-    tintContext.fillRect(0, 0, 1512, 982);
-    tintContext.globalCompositeOperation = 'destination-in';
-    const edge = tintContext.createLinearGradient(side ? 1512 : 0, 0, 756, 0);
-    edge.addColorStop(0, 'rgba(255,255,255,.78)');
-    edge.addColorStop(.65, 'rgba(255,255,255,.32)');
-    edge.addColorStop(1, 'rgba(255,255,255,0)');
-    tintContext.fillStyle = edge;
-    tintContext.fillRect(0, 0, 1512, 982);
-    homeContext.drawImage(homeTint, 0, 0);
+  glow(30 + Math.sin(phase) * 90, 620 + Math.cos(phase) * 100, 670, 'rgba(90,145,240,.29)');
+  glow(1480 + Math.cos(phase) * 70, 260 + Math.sin(phase) * 120, 650, 'rgba(240,118,140,.27)');
+  function companion(x, y, size, offset, blue) {
+    const bob = Math.sin(phase + offset);
+    ctx.save();
+    ctx.translate(x + Math.sin(phase * .7 + offset) * 14, y + bob * 24);
+    ctx.rotate(Math.sin(phase + offset) * .075);
+    const body = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);
+    body.addColorStop(0, blue ? '#d7e8ff' : '#ffe4e8');
+    body.addColorStop(1, blue ? '#9ebff5' : '#f3a9b7');
+    ctx.shadowColor = blue ? 'rgba(74,114,183,.13)' : 'rgba(190,93,115,.12)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 13;
+    ctx.beginPath();
+    ctx.roundRect(-size / 2, -size / 2, size, size, size * .29);
+    ctx.fillStyle = body;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    const blink = (seconds + offset) % 6.4 > 6.23;
+    ctx.fillStyle = '#344762';
+    for (const eye of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(eye * size * .16, -size * .035, size * .027, blink ? size * .009 : size * .04, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-size * .075, size * .12);
+    ctx.quadraticCurveTo(0, size * .2, size * .075, size * .12);
+    ctx.strokeStyle = '#344762';
+    ctx.lineWidth = size * .022;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
   }
-  const center = homeContext.createLinearGradient(0, 0, 1512, 0);
-  [[0,0],[.14,.22],[.28,.55],[.38,.9],[.46,1],[.54,1],[.62,.9],[.72,.55],[.86,.22],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
-  homeContext.fillStyle = center;
-  homeContext.fillRect(0, 0, 1512, 982);
+  companion(135, 695, 132, 0, true);
+  companion(1375, 245, 120, 2.1, false);
+  // Keep the content area quiet and readable throughout the loop.
+  const center = ctx.createLinearGradient(0, 0, 1512, 0);
+  [[0,0],[.18,0],[.34,.72],[.43,.97],[.57,.97],[.66,.72],[.82,0],[1,0]].forEach(([stop,alpha]) => center.addColorStop(stop, `rgba(255,255,255,${alpha})`));
+  ctx.fillStyle = center;
+  ctx.fillRect(0, 0, 1512, 982);
 }
 function homeTick(timestamp) {
   if (homeLastFrame !== undefined) homeElapsed += Math.min((timestamp - homeLastFrame) / 1000, .1);
