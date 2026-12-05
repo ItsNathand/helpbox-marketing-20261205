@@ -49,11 +49,11 @@ function drawHome(seconds, canvas = homeCanvas) {
   const y = 491 + Math.sin(phase * .9) * 38;
   // Opaque colour stops fill the entire display, including every corner.
   const field = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  field.addColorStop(0, '#ef8fa1');
-  field.addColorStop(.24, '#eea4b7');
-  field.addColorStop(.49, '#bca5d8');
-  field.addColorStop(.74, '#8aade2');
-  field.addColorStop(1, '#6d9bd8');
+  field.addColorStop(0, '#ad9be8');
+  field.addColorStop(.24, '#aaa9ed');
+  field.addColorStop(.49, '#98b0ed');
+  field.addColorStop(.74, '#83abe5');
+  field.addColorStop(1, '#6d96d5');
   ctx.fillStyle = field;
   ctx.fillRect(0, 0, 1512, 982);
   const sweepPhase = (seconds % 7) / 5;
