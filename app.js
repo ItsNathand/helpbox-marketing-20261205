@@ -42,21 +42,30 @@ let homeInView = true;
 function drawHome(seconds, canvas = homeCanvas) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(canvas.width / 1512, 0, 0, canvas.height / 982, 0, 0);
-  ctx.fillStyle = '#fbfcfe';
-  ctx.fillRect(0, 0, 1512, 982);
   const phase = seconds * Math.PI / 4;
   const breath = (1 - Math.cos(phase)) / 2;
-  const radius = 510 + breath * 140;
-  // A warm red centre blends into a soft blue outer halo.
-  const halo = ctx.createRadialGradient(756, 491, 0, 756, 491, radius);
-  halo.addColorStop(0, `rgba(224,83,104,${.35 + breath * .14})`);
-  halo.addColorStop(.24, `rgba(232,123,141,${.31 + breath * .12})`);
-  halo.addColorStop(.45, `rgba(196,157,200,${.27 + breath * .12})`);
-  halo.addColorStop(.68, `rgba(70,126,207,${.30 + breath * .16})`);
-  halo.addColorStop(.85, `rgba(107,157,226,${.17 + breath * .10})`);
-  halo.addColorStop(1, 'rgba(107,157,226,0)');
-  ctx.fillStyle = halo;
+  const radius = 850 + breath * 190;
+  const x = 756 + Math.sin(phase * .7) * 55;
+  const y = 491 + Math.sin(phase * .9) * 38;
+  // Opaque colour stops fill the entire display, including every corner.
+  const field = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  field.addColorStop(0, '#ef8fa1');
+  field.addColorStop(.24, '#eea4b7');
+  field.addColorStop(.49, '#bca5d8');
+  field.addColorStop(.74, '#8aade2');
+  field.addColorStop(1, '#6d9bd8');
+  ctx.fillStyle = field;
   ctx.fillRect(0, 0, 1512, 982);
+  const sweepPhase = (seconds % 7) / 5;
+  if (sweepPhase < 1) {
+    const sweepX = -800 + sweepPhase * 3112;
+    const sweep = ctx.createLinearGradient(sweepX - 600, 0, sweepX + 600, 982);
+    sweep.addColorStop(0, 'rgba(255,255,255,0)');
+    sweep.addColorStop(.5, `rgba(255,255,255,${Math.sin(sweepPhase * Math.PI) * .17})`);
+    sweep.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sweep;
+    ctx.fillRect(0, 0, 1512, 982);
+  }
 }
 function homeTick(timestamp) {
   if (homeLastFrame !== undefined) homeElapsed += Math.min((timestamp - homeLastFrame) / 1000, .1);
