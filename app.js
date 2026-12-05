@@ -44,23 +44,18 @@ function drawHome(seconds, canvas = homeCanvas) {
   ctx.setTransform(canvas.width / 1512, 0, 0, canvas.height / 982, 0, 0);
   ctx.fillStyle = '#fbfcfe';
   ctx.fillRect(0, 0, 1512, 982);
-  const phase = seconds * Math.PI / 3;
-  const breath = (Math.sin(phase) + 1) / 2;
-  const radius = 420 + breath * 250;
-  // One centered halo breathes outward; the centre stays clear for the text.
+  const phase = seconds * Math.PI / 4;
+  const breath = (1 - Math.cos(phase)) / 2;
+  const radius = 510 + breath * 140;
+  // A warm red centre blends into a soft blue outer halo.
   const halo = ctx.createRadialGradient(756, 491, 0, 756, 491, radius);
-  halo.addColorStop(0, 'rgba(255,255,255,.92)');
-  halo.addColorStop(.24, `rgba(185,210,249,${.35 + breath * .2})`);
-  halo.addColorStop(.48, `rgba(53,110,201,${.28 + breath * .24})`);
-  halo.addColorStop(.7, `rgba(204,57,88,${.14 + breath * .20})`);
-  halo.addColorStop(1, 'rgba(204,57,88,0)');
+  halo.addColorStop(0, `rgba(224,83,104,${.35 + breath * .14})`);
+  halo.addColorStop(.24, `rgba(232,123,141,${.31 + breath * .12})`);
+  halo.addColorStop(.45, `rgba(196,157,200,${.27 + breath * .12})`);
+  halo.addColorStop(.68, `rgba(70,126,207,${.30 + breath * .16})`);
+  halo.addColorStop(.85, `rgba(107,157,226,${.17 + breath * .10})`);
+  halo.addColorStop(1, 'rgba(107,157,226,0)');
   ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, 1512, 982);
-  const center = ctx.createRadialGradient(756, 491, 0, 756, 491, 270);
-  center.addColorStop(0, 'rgba(255,255,255,.82)');
-  center.addColorStop(.6, 'rgba(255,255,255,.38)');
-  center.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = center;
   ctx.fillRect(0, 0, 1512, 982);
 }
 function homeTick(timestamp) {
