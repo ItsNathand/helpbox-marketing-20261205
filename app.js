@@ -43,25 +43,25 @@ function drawHome(seconds, canvas = homeCanvas) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(canvas.width / 1512, 0, 0, canvas.height / 982, 0, 0);
   const base = ctx.createLinearGradient(0, 0, 1512, 982);
-  base.addColorStop(0, '#78a3e4');
-  base.addColorStop(.5, '#a3bff0');
-  base.addColorStop(1, '#729cdb');
+  base.addColorStop(0, '#a7bfE7');
+  base.addColorStop(.5, '#c5d5ef');
+  base.addColorStop(1, '#a0bce5');
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, 1512, 982);
-  // Purple travels clockwise: top, right, bottom, left, in eight seconds.
-  const angle = seconds * Math.PI / 4 - Math.PI / 2;
-  const x = 756 + Math.cos(angle) * 470;
-  const y = 491 + Math.sin(angle) * 320;
+  // Broad, overlapping tints drift independently without a visible orbit.
+  const phase = seconds * Math.PI / 10;
+  const x = 756 + Math.sin(phase * .73) * 190;
+  const y = 491 + Math.sin(phase * .51 + .8) * 100;
   function purpleLight(px, py, radius, opacity) {
     const purple = ctx.createRadialGradient(px, py, 0, px, py, radius);
-    purple.addColorStop(0, `rgba(144,83,216,${opacity})`);
-    purple.addColorStop(.4, `rgba(164,112,226,${opacity * .75})`);
-    purple.addColorStop(1, 'rgba(164,112,226,0)');
+    purple.addColorStop(0, `rgba(150,112,208,${opacity})`);
+    purple.addColorStop(.4, `rgba(170,140,222,${opacity * .65})`);
+    purple.addColorStop(1, 'rgba(170,140,222,0)');
     ctx.fillStyle = purple;
     ctx.fillRect(0, 0, 1512, 982);
   }
-  purpleLight(756 + Math.cos(angle - .55) * 400, 491 + Math.sin(angle - .55) * 275, 550, .38);
-  purpleLight(x, y, 620, .86);
+  purpleLight(930 + Math.sin(phase * .42 + 1.2) * 120, 470 + Math.cos(phase * .37) * 80, 1100, .20);
+  purpleLight(x, y, 1000, .38);
   const core = ctx.createRadialGradient(756, 491, 0, 756, 491, 330);
   core.addColorStop(0, 'rgba(235,240,255,.28)');
   core.addColorStop(1, 'rgba(235,240,255,0)');
