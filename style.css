@@ -57,3 +57,5 @@ footer>span{width:auto;text-align:center}
 .illustration-motion-toggle:hover{color:#202b39}
 .product-scene{padding:24px 0}
 .product-device{width:84%}
+
+.place-illustration{display:block;width:100%;height:auto;aspect-ratio:360/224;margin-bottom:20px;border-radius:3px;background:#f4f6fb}
